@@ -1,0 +1,6 @@
+analytics/__pycache__/
+*.pyc
+db;C
+.env
+.claude/
+1777118384.zip

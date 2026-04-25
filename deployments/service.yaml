@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: coworking
+spec:
+  type: LoadBalancer
+  selector:
+    app: coworking
+  ports:
+    - protocol: TCP
+      port: 5153
+      targetPort: 5153
