@@ -1,0 +1,36 @@
+name: Trigger CodeBuild
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+
+      - name: Start CodeBuild
+        run: |
+          BUILD_ID=$(aws codebuild start-build \
+            --project-name coworking-analytics \
+            --region us-east-1 \
+            --query 'build.id' --output text)
+          echo "Build started: $BUILD_ID"
+
+          # Wait and report status
+          while true; do
+            STATUS=$(aws codebuild batch-get-builds --ids "$BUILD_ID" \
+              --query 'builds[0].buildStatus' --output text)
+            echo "Status: $STATUS"
+            [ "$STATUS" != "IN_PROGRESS" ] && break
+            sleep 15
+          done
+
+          [ "$STATUS" = "SUCCEEDED" ] && exit 0 || exit 1
